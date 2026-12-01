@@ -128,6 +128,7 @@ const similarCandidates = allGraphics
   <script>
     const area = document.getElementById("download-area");
     const slug = area?.dataset.slug;
+    import { getAttribution } from "../../lib/attribution";
 
     function hasVerifiedCookie(): boolean {
       return document.cookie.split(";").some((c) => c.trim().startsWith("verified="));
@@ -154,7 +155,7 @@ const similarCandidates = allGraphics
         const response = await fetch("/api/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: emailInput.value }),
+          body: JSON.stringify({ email: emailInput.value, ...getAttribution() }),
         });
         if (response.ok) {
           renderDownloadButton();
@@ -223,7 +224,7 @@ const similarCandidates = allGraphics
       const response = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: emailInput.value }),
+        body: JSON.stringify({ email: emailInput.value, ...getAttribution() }),
       });
       if (response.ok) {
         const slugToDownload = pendingSlug;

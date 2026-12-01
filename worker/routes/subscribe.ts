@@ -1,8 +1,13 @@
 import { signVerifiedCookie } from "../lib/cookies";
 import type { Env } from "../index";
 
+// Attribution values come from the browser, so treat them as untrusted:
+// strings only, trimmed, and capped in length. Used for analytics only.
+const clean = (v: unknown): string =>
+  typeof v === "string" ? v.trim().slice(0, 100) : "";
+
 export async function handleSubscribe(request: Request, env: Env): Promise<Response> {
-  let body: { email?: string };
+  let body: { email?: string; source?: string; campaign?: string; page?: string };
   try {
     body = await request.json();
   } catch {
@@ -21,17 +26,44 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
     });
   }
 
-  await env.DB.prepare("INSERT OR IGNORE INTO emails (email) VALUES (?)").bind(email).run();
+  const insert = await env.DB.prepare("INSERT OR IGNORE INTO emails (email) VALUES (?)")
+    .bind(email)
+    .run();
+
+  // Only a brand-new email gets attribution fields. Kit's create-subscriber
+  // call can update an existing subscriber, so skipping repeat signups keeps
+  // the original (first) source from being overwritten by "direct".
+  const isNewSubscriber = (insert.meta?.changes ?? 0) > 0;
+
+  const kitBody: Record<string, unknown> = { email_address: email, state: "active" };
+
+  if (isNewSubscriber) {
+    const fields: Record<string, string> = {
+      source: clean(body.source) || "direct",
+      campaign: clean(body.campaign),
+      page: clean(body.page),
+    };
+    // Drop empty values rather than sending blanks to Kit.
+    for (const key of Object.keys(fields)) {
+      if (!fields[key]) delete fields[key];
+    }
+    kitBody.fields = fields;
+  }
 
   try {
-    await fetch("https://api.kit.com/v4/subscribers", {
+    const kitResponse = await fetch("https://api.kit.com/v4/subscribers", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "X-Kit-Api-Key": env.KIT_API_KEY,
       },
-      body: JSON.stringify({ email_address: email, state: "active" }),
+      body: JSON.stringify(kitBody),
     });
+    if (!kitResponse.ok) {
+      // Visible in `wrangler tail` / Worker logs if Kit rejects the request
+      // (for example, a custom field name that doesn't exist yet).
+      console.error("Kit subscribe non-OK:", kitResponse.status, await kitResponse.text());
+    }
   } catch (err) {
     console.error("Kit subscribe failed (non-fatal):", err);
   }

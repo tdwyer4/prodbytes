@@ -89,6 +89,7 @@ const graphics = manifest as GraphicEntry[];
     const categorySelect = document.getElementById("filter-category");
     const orientationSelect = document.getElementById("filter-orientation");
     const cards = Array.from(document.querySelectorAll(".card"));
+    import { getAttribution } from "../../lib/attribution";
 
     const categories = [...new Set(graphics.map((g) => g.category))].sort();
     for (const category of categories) {
@@ -154,7 +155,7 @@ const graphics = manifest as GraphicEntry[];
       const response = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: emailInput.value }),
+        body: JSON.stringify({ email: emailInput.value, ...getAttribution() }),
       });
       if (response.ok) {
         const slugToDownload = pendingSlug;

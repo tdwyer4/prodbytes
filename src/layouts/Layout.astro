@@ -33,15 +33,19 @@ const ogImageUrl = ogImage ? new URL(ogImage, origin).href : undefined;
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
     <script
-        async
-        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4256865816927639"
-        crossorigin="anonymous">
-    </script>
-    <meta name="google-adsense-account" content="ca-pub-4256865816927639">
-    <meta name="p:domain_verify" content="cf2064e7a029324a845d8ee5ebf07989" /> <!-- Pinterest -->
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4256865816927639"
+      crossorigin="anonymous"
+    ></script>
+    <meta name="google-adsense-account" content="ca-pub-4256865816927639" />
+    <meta name="p:domain_verify" content="cf2064e7a029324a845d8ee5ebf07989" />
+    <!-- Pinterest -->
 
     <!-- Open Graph -->
     <meta property="og:site_name" content="Prodbytes" />
@@ -52,10 +56,31 @@ const ogImageUrl = ogImage ? new URL(ogImage, origin).href : undefined;
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
 
     <!-- Link card for X / other platforms -->
-    <meta name="twitter:card" content={ogImageUrl ? "summary_large_image" : "summary"} />
+    <meta
+      name="twitter:card"
+      content={ogImageUrl ? "summary_large_image" : "summary"}
+    />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    <script is:inline>
+      (function () {
+        try {
+          var p = new URLSearchParams(location.search);
+          var src = p.get("utm_source");
+          var data = null;
+          if (src) {
+            data = { source: src, campaign: p.get("utm_campaign") || "" };
+          } else if (!localStorage.getItem("pb_attrib") && document.referrer) {
+            var host = new URL(document.referrer).hostname;
+            if (host && host !== location.hostname) {
+              data = { source: host.replace(/^www\./, ""), campaign: "" };
+            }
+          }
+          if (data) localStorage.setItem("pb_attrib", JSON.stringify(data));
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <Header />
