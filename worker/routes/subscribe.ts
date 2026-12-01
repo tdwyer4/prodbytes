@@ -9,7 +9,7 @@ const clean = (v: unknown): string =>
 export async function handleSubscribe(request: Request, env: Env): Promise<Response> {
   let body: { email?: string; source?: string; campaign?: string; page?: string };
   try {
-    body = await request.json();
+    body = (await request.json()) as typeof body;
   } catch {
     return new Response(JSON.stringify({ error: "Invalid request body" }), {
       status: 400,
@@ -62,7 +62,10 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
     if (!kitResponse.ok) {
       // Visible in `wrangler tail` / Worker logs if Kit rejects the request
       // (for example, a custom field name that doesn't exist yet).
-      console.error("Kit subscribe non-OK:", kitResponse.status, await kitResponse.text());
+      // console.error("Kit subscribe non-OK:", kitResponse.status, await kitResponse.text());
+      console.log("Kit request:", JSON.stringify(kitBody), "isNew:", isNewSubscriber);
+const kitText = await kitResponse.text();
+console.log("Kit response:", kitResponse.status, kitText);
     }
   } catch (err) {
     console.error("Kit subscribe failed (non-fatal):", err);

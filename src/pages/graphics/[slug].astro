@@ -160,7 +160,7 @@ const similarCandidates = allGraphics
         if (response.ok) {
           renderDownloadButton();
         } else {
-          const { error } = await response.json();
+          const { error } = (await response.json()) as { error?: string };
           alert(error || "Something went wrong — please try again.");
         }
       });
@@ -231,7 +231,7 @@ const similarCandidates = allGraphics
         closeModal();
         if (slugToDownload) triggerDownload(slugToDownload);
       } else {
-        const { error } = await response.json();
+        const { error } = (await response.json()) as { error?: string };
         alert(error || "Something went wrong — please try again.");
       }
     });
