@@ -50,6 +50,9 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
     kitBody.fields = fields;
   }
 
+  // TEMPORARY DEBUG LOGGING — remove once Kit fields are confirmed working.
+  console.log("Kit request:", JSON.stringify(kitBody), "isNew:", isNewSubscriber);
+
   try {
     const kitResponse = await fetch("https://api.kit.com/v4/subscribers", {
       method: "POST",
@@ -59,14 +62,8 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
       },
       body: JSON.stringify(kitBody),
     });
-    if (!kitResponse.ok) {
-      // Visible in `wrangler tail` / Worker logs if Kit rejects the request
-      // (for example, a custom field name that doesn't exist yet).
-      // console.error("Kit subscribe non-OK:", kitResponse.status, await kitResponse.text());
-      console.log("Kit request:", JSON.stringify(kitBody), "isNew:", isNewSubscriber);
-const kitText = await kitResponse.text();
-console.log("Kit response:", kitResponse.status, kitText);
-    }
+    const kitText = await kitResponse.text();
+    console.log("Kit response:", kitResponse.status, kitText);
   } catch (err) {
     console.error("Kit subscribe failed (non-fatal):", err);
   }
