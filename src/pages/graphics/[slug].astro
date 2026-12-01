@@ -4,6 +4,7 @@ import manifest from "../../data/manifest.json";
 import { CDN_BASE_URL } from "../../lib/config";
 import type { GraphicEntry } from "../../lib/types";
 import "../../styles/slug.css";
+import { seoFor, prettyName } from "../../../worker/lib/seo";
 
 export function getStaticPaths() {
   const graphics = manifest as GraphicEntry[];
@@ -14,7 +15,8 @@ export function getStaticPaths() {
 }
 
 const { graphic } = Astro.props as { graphic: GraphicEntry };
-const displayTitle = graphic.title || graphic.originalFilename;
+const seo = seoFor(graphic);
+const displayTitle = seo.name;
 
 // Similar Graphics: gather a larger pool of same-category candidates
 // (capped at 12 so the page doesn't balloon for huge categories) — the
@@ -26,9 +28,9 @@ const similarCandidates = allGraphics
   .slice(0, 12);
 ---
 
-<Layout 
-  title={`${displayTitle} — Free Download — prodbytes.com`}
-  description={`Download ${displayTitle} for free — ${graphic.category} graphic, ${graphic.width}x${graphic.height}.`}
+<Layout
+  title={seo.title}
+  description={seo.description}
   ogImage={`${CDN_BASE_URL}/${graphic.previewPath}`}
 >
   <div class="back-link-container">
@@ -39,7 +41,7 @@ const similarCandidates = allGraphics
     <div class="preview">
       <img
         src={`${CDN_BASE_URL}/${graphic.previewPath}`}
-        alt={displayTitle}
+        alt={seo.alt}
         width={graphic.width}
         height={graphic.height}
       />
@@ -47,6 +49,7 @@ const similarCandidates = allGraphics
 
     <div class="info">
       <h1>{displayTitle}</h1>
+      <p>{seo.description}</p>
 
       <dl class="meta-list">
         <dt>Category</dt>
@@ -86,14 +89,14 @@ const similarCandidates = allGraphics
             >
               <img
                 src={`${CDN_BASE_URL}/${similar.thumbPath}`}
-                alt={similar.title || similar.originalFilename}
+                alt={prettyName(similar)}
                 loading="lazy"
                 width="300"
               />
               <div class="card-overlay">
                 <div class="card-footer">
                   <div class="card-info">
-                    <span class="card-title">{similar.title || similar.originalFilename}</span>
+                    <span class="card-title">{prettyName(similar)}</span>
                     <span class="card-meta">{similar.category}</span>
                   </div>
                   <div class="card-download-btn" title="Download" data-download-slug={similar.slug}>
